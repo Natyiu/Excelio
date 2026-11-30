@@ -142,7 +142,7 @@ export default async function FunctionArticlePage({ params }: Props) {
         <div>
           <p className="text-xl font-extrabold tracking-tight">Learn Excel by doing</p>
           <p className="mt-0.5 text-[15px] text-white/85">Short lessons in a real spreadsheet, with instant feedback.</p>
-          <Link href={"/start" as never} className="mt-3 inline-flex rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-brand-deep shadow-[0_4px_0_rgb(0_0_0/0.2)] transition-transform active:translate-y-[3px] active:shadow-none">
+          <Link href={"/try" as never} className="mt-3 inline-flex rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-brand-deep shadow-[0_4px_0_rgb(0_0_0/0.2)] transition-transform active:translate-y-[3px] active:shadow-none">
             Start learning for free
           </Link>
         </div>

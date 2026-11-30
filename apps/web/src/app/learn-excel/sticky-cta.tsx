@@ -52,7 +52,7 @@ export function StickyCta() {
           Learn it by doing it
           <span className="block text-[12px] font-medium text-muted-foreground sm:text-[13px]">Free lessons in a live spreadsheet</span>
         </p>
-        <Link href={"/start" as never} tabIndex={shown ? 0 : -1} className={pressable("brand", "group shrink-0 px-4 py-2.5 text-[15px] font-bold sm:px-6")}>
+        <Link href={"/try" as never} tabIndex={shown ? 0 : -1} className={pressable("brand", "group shrink-0 px-4 py-2.5 text-[15px] font-bold sm:px-6")}>
           Start free
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>

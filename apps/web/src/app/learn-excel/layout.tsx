@@ -17,7 +17,7 @@ export default function ExcelGuideLayout({ children }: { children: React.ReactNo
             <Link href={"/learn-excel" as never} className="px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground">
               Guide
             </Link>
-            <Link href={"/start" as never} className={pressable("brand", "group relative px-4 py-2 text-sm")}>
+            <Link href={"/try" as never} className={pressable("brand", "group relative px-4 py-2 text-sm")}>
               <span aria-hidden className="cta-glow absolute inset-0 rounded-full text-brand" />
               <span className="relative">Start free</span>
               <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-0.5" />

@@ -80,7 +80,7 @@ export default async function BlogPage() {
         </section>
       )}
 
-      <div className="text-center"><Link href={"/start" as never} className={pressable("brand", "px-8 py-3")}>Start learning for free</Link></div>
+      <div className="text-center"><Link href={"/try" as never} className={pressable("brand", "px-8 py-3")}>Start learning for free</Link></div>
     </div>
   );
 }

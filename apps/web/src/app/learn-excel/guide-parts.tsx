@@ -90,7 +90,7 @@ export const breadcrumbSchema = (items: { name: string; href: string }[]) => ({
   itemListElement: items.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.href}` })),
 });
 
-export const START_HREF = "/start";
+export const START_HREF = "/try";
 
 /** The faint spreadsheet grid behind heroes, fading out at the edges. */
 export function GridBackdrop({ className }: { className?: string }) {

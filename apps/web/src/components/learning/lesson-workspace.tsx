@@ -22,6 +22,7 @@ import {
   recordChallengeAttempt,
 } from "@/lib/actions/excel-learning";
 import { lessonXp, saveGuestLesson } from "@/lib/guest-progress";
+import { track } from "@/lib/analytics";
 import { Panel, ProgressBar, pressable } from "@/components/game-ui";
 import { cn } from "@/lib/utils";
 
@@ -263,10 +264,12 @@ export function LessonWorkspace({
 
       // If last challenge in lesson, mark lesson complete!
       const isLastChallenge = currentIdx === lesson.content.challenges.length - 1;
+      if (guest) track("guest_step_completed", { lesson_id: lesson.id, step: currentIdx + 1, steps: lesson.content.challenges.length });
       if (isLastChallenge) {
         if (guest) {
           // Keep it in the browser until they sign up and claim it.
           saveGuestLesson(lesson.id, unlockedHints);
+          track("guest_lesson_finished", { lesson_id: lesson.id, hints: unlockedHints });
           setEarnedXp(lessonXp(lesson.xpReward, unlockedHints));
         } else try {
           const res = challenge
@@ -686,10 +689,10 @@ export function LessonWorkspace({
                   <p className="mt-1 text-sm text-muted-foreground">Create a free account to claim it and keep your progress.</p>
                 </Panel>
                 <div className="space-y-3">
-                  <button type="button" onClick={() => router.push("/signup?claim=1" as never)} className={pressable("brand", "w-full py-3")}>
+                  <button type="button" onClick={() => { track("guest_signup_clicked", { via: "signup" }); router.push("/signup?claim=1" as never); }} className={pressable("brand", "w-full py-3")}>
                     Create free account
                   </button>
-                  <button type="button" onClick={() => router.push("/login?claim=1" as never)} className={pressable("outline", "w-full py-3")}>
+                  <button type="button" onClick={() => { track("guest_signup_clicked", { via: "login" }); router.push("/login?claim=1" as never); }} className={pressable("outline", "w-full py-3")}>
                     Sign in
                   </button>
                 </div>

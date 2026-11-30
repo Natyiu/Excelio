@@ -14,7 +14,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link href="/blog" className="px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground">Blog</Link>
             <Link href={"/learn-excel" as never} className="hidden px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground sm:block">Guide</Link>
-            <Link href={"/start" as never} className={pressable("brand", "px-4 py-2 text-sm")}>Start free</Link>
+            <Link href={"/try" as never} className={pressable("brand", "px-4 py-2 text-sm")}>Start free</Link>
           </nav>
         </div>
       </header>
