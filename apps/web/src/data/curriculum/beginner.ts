@@ -2,94 +2,51 @@ import { d, enter, task, type ChapterSpec } from "./build";
 
 // ─── Beginner ─────────────────────────────────────────────────────────────────
 
-const products = [
-  ["Product", "Sales", "Region"],
-  ["Laptop", 1200, "North"],
-  ["Mouse", 45, "South"],
-  ["Keyboard", 89, "East"],
-  ["Monitor", 310, "West"],
-];
-
 export const BEGINNER: ChapterSpec[] = [
   {
     id: "b1",
     title: "Excel Fundamentals",
-    desc: "Cells, rows, columns, the formula bar, ribbons and the shortcuts that save you clicks.",
+    desc: "Cells, the formula bar and your first formula, in one quick lesson.",
     difficulty: "beginner",
     formula: "=B2+B3",
     lessons: [
       {
         title: "Meet the Spreadsheet",
-        desc: "Learn the anatomy of a spreadsheet: cells, rows, columns, and the formula bar.",
+        desc: "Cells, addresses and the formula bar, then make Excel add up a budget for you.",
         learn: `
-A worksheet is a grid of boxes, organised into columns and rows.
+In a few minutes you'll know the three things every Excel skill builds on: **cells**, the **formula bar**, and **formulas** that do the maths for you.
 
 \`\`\`show
-col B: A **column** is a line of cells going **down** the sheet. Each column has a letter at the top. The highlighted one is **column B**.
-row 3: A **row** is a line of cells going **across** the sheet. Each row has a number on the left. The highlighted one is **row 3**.
-cell C4: A **cell** is one box, where a column and a row cross. Its **address** is its column letter plus its row number: column C, row 4 is \`C4\`.
-cell A2: Click any cell to select it. The **Name Box** at the top left always shows its address, here \`A2\`.
-range A1:C5: A **range** is a block of cells side by side, written first cell : last cell. This one is \`A1:C5\`.
-value E5 Hi: To fill a cell, **click it and type**, then press **Enter** to save it.
+col B: A **column** runs **down** the sheet and has a letter at the top. This is **column B**.
+row 3: A **row** runs **across** the sheet and has a number on the left. This is **row 3**.
+cell A3: A **cell** is where a column and a row cross. Its **address** is letter plus number: this one is \`A3\`.
+value B5 150: To fill a cell, **click it, type**, then press **Enter**.
+type B6 =B2+B3+B4+B5: A **formula** starts with **=** and uses cell addresses. Excel does the maths and shows the result. Change any amount and the total updates by itself.
 \`\`\`
-`,
-        sheet: { rows: products },
-        steps: [
-          enter("E3", "Click cell **E3** and type the word `Hello`.", "Hello", "Every cell can hold text, numbers or formulas. E3 means column E, row 3.", { hint: "Find column E along the top and row 3 down the side." }),
-          enter("E4", "Now type the number `42` in **E4**.", 42, "Numbers line up on the right of the cell. That's how you can tell Excel recognised it as a number."),
-        ],
-      },
-      {
-        title: "Explore the Interface",
-        desc: "Name Box, formula bar, ribbons, sheet tabs and the status bar.",
-        learn: `
-Learn the names of these parts of the Excel window. Every later lesson refers to them.
+
+The parts of the Excel window you'll hear about in every lesson:
 
 | Part | What it does |
-| Ribbon | Tabs (Home, Insert, Formulas, Data…) with groups of commands |
-| Name Box | Shows the address of the selected cell. Type an address to jump to it |
-| Formula bar | Shows what's really in the cell, including the formula behind a result |
-| Grid | The worksheet itself |
-| Sheet tabs | The worksheets inside the workbook |
-| Status bar | Sum, Average and Count of the selection, plus zoom |
-
-The cell shows the **result**; the formula bar shows the **formula**. Select a few numbers and the status bar adds them up for you without a formula.
-
-\`\`\`show
-cell B2: The **Name Box**, at the top left, always shows the address of the selected cell. B2 is selected, so it says B2.
-type D2 =B2*2: The **formula bar**, next to the Name Box, shows what's really in a cell. Here D2 holds a formula: the bar shows the formula and the cell shows its result.
-range B2:B5: The **status bar**, along the bottom of Excel, adds up whatever numbers you select, without any formula.
-\`\`\`
-`,
-        sheet: { rows: products },
-        steps: [
-          enter("F2", "The word **East** is in this sheet. Type its cell address into **F2**.", "C4", "East sits in column C, row 4, so its address is C4. The Name Box would show C4 when you select it.", { hint: "Find East, then read the column letter above it and the row number beside it." }),
-          enter("F3", "Which cell holds the number **310**? Type its address into **F3**.", "B5", "310 is in column B, row 5."),
-        ],
-      },
-      {
-        title: "Lab: Interface Workout",
-        kind: "lab",
-        desc: "Put the interface skills together: addresses, the formula bar and the toolbar.",
-        learn: `
-Time to combine what you've learned in this chapter. You'll identify cells by address, read values from the grid and answer questions about the Excel window.
-
-Take your time: there are no new ideas here, only practice.
+| Name Box | Shows the address of the selected cell |
+| Formula bar | Shows what's really in a cell, including the formula behind a result |
+| Ribbon | The tabs of commands along the top (Home, Insert, Formulas…) |
+| Status bar | Select some numbers and it adds them up for you |
 `,
         sheet: {
           rows: [
-            ["Item", "Units", "Store"],
-            ["Pens", 120, "Leeds"],
-            ["Pads", 64, "York"],
-            ["Ink", 18, "Leeds"],
-            ["Tape", 75, "Hull"],
-            ["Clips", 240, "York"],
+            ["Expense", "Amount"],
+            ["Rent", 900],
+            ["Food", 350],
+            ["Transport", 120],
+            ["Fun", null],
+            ["Total", null],
           ],
+          fmt: { B: "currency" },
         },
         steps: [
-          enter("E2", "Type the address of the cell that holds **Ink** into **E2**.", "A4", "Ink is in column A, row 4."),
-          enter("E3", "How many **Tape** units are there? Type the number into **E3**.", 75, "Reading values from the grid is the first step to referencing them in formulas."),
-          enter("E4", "Type the address of the last cell in the Store column into **E4**.", "C6", "The Store column is C and the last row of data is 6."),
+          enter("B5", "How much goes on **Fun** this month? Type `150` in **B5**.", 150, "Click a cell, type, press Enter. That's all data entry is.", { hint: "Find the Fun row, then the Amount column (B)." }),
+          enter("D2", "Which cell holds the word **Food**? Type its address into **D2**.", "A3", "Food is in column A, row 3, so its address is A3. Formulas use addresses like this to find their numbers.", { hint: "Read the column letter above Food, then the row number beside it." }),
+          task("B6", "Now let Excel do the maths: in **B6**, add up all four amounts with `=B2+B3+B4+B5`.", "=B2+B3+B4+B5", "1,520, calculated for you. Change any amount and the total updates instantly. That's why everyone uses Excel, and next you'll learn to do much more with it.", { fmt: "currency", hint: "Start with =, then the four addresses joined by +." }),
         ],
       },
     ],
