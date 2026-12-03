@@ -482,6 +482,30 @@
 .mascot-drip { animation: mascot-drip 1.8s ease-in infinite; }
 .mascot-confetti { animation: mascot-confetti 1.8s linear infinite; }
 .mascot-pop { animation: mascot-pop 1.4s ease-in-out infinite; }
+@keyframes mascot-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-3px) rotate(-1.5deg); }
+  40% { transform: translateX(3px) rotate(1.5deg); }
+  60% { transform: translateX(-2px) rotate(-1deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+}
+@keyframes mascot-steam {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-14px) scale(1.15); opacity: 0; }
+}
+@keyframes mascot-peek {
+  0%, 100% { transform: rotate(0) translateX(0); }
+  50% { transform: rotate(4deg) translateX(4px); }
+}
+@keyframes mascot-peek-glass {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-8deg); }
+}
+.mascot-shake { animation: mascot-shake 0.6s ease-in-out infinite; }
+.mascot-steam { animation: mascot-steam 1.6s ease-out infinite; }
+.mascot-peek { animation: mascot-peek 2.4s ease-in-out infinite; }
+.mascot-peek-glass { animation: mascot-peek-glass 2.4s ease-in-out infinite; }
 /* Secondary motions so every mood keeps moving */
 @keyframes mascot-tuft {
   0%, 100% { transform: rotate(-6deg); }

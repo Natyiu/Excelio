@@ -25,6 +25,10 @@ export const env = createEnv({
     RESEND_FROM_EMAIL: z.string().optional(),
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
+    // The talking tutor (OpenAI Realtime voice). Without a key the tutor button says it's unavailable.
+    OPENAI_API_KEY: z.string().optional(),
+    OPENAI_REALTIME_MODEL: z.string().optional(),
+    OPENAI_REALTIME_VOICE: z.string().optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

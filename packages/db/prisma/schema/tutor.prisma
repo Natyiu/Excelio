@@ -1,0 +1,16 @@
+// One voice session with Excelio, the talking tutor. Used to cap how many minutes a
+// guest, free learner or Pro learner can use per day, since every minute costs money.
+model TutorSession {
+  id             String   @id @default(cuid())
+  userId         String? // null for guests
+  guestKey       String? // hashed IP for guests, so one browser can't restart the free taste forever
+  lessonId       String
+  plan           String // guest, free, pro
+  allowedSeconds Int
+  usedSeconds    Int? // filled in when the session ends; until then the full allowance counts
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([guestKey, createdAt])
+  @@map("tutor_session")
+}

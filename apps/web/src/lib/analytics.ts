@@ -8,7 +8,9 @@ type FunnelEvent =
   | { name: "guest_step_completed"; props: { lesson_id: string; step: number; steps: number } }
   | { name: "guest_lesson_finished"; props: { lesson_id: string; hints: number } }
   | { name: "guest_signup_clicked"; props: { via: "signup" | "login" } }
-  | { name: "signed_up"; props: { method: string } };
+  | { name: "signed_up"; props: { method: string } }
+  | { name: "tutor_started"; props: { lesson_id: string; plan: string } }
+  | { name: "tutor_ended"; props: { lesson_id: string; seconds: number; quizzes_passed: number } };
 
 /** Does nothing until PostHog is set up (no project key in local dev or previews). */
 export function track<E extends FunnelEvent>(name: E["name"], props: E["props"]) {

@@ -18,11 +18,15 @@ import { cn } from "@/lib/utils";
  *   trophy  holds a trophy overhead, confetti                 (lesson complete, achievements)
  *   wave    waves hello                                       (dashboard, greetings)
  *   idle    swings arms, taps a foot, blinks                  (anywhere else)
+ *   angry   fists on hips, scowl, steam puffs, shakes         (playful grumpiness)
+ *   curious magnifying glass, one brow up, leans and peeks     (asking, exploring)
+ *
+ * `talk` (0 to 1, usually the live voice level) opens and closes the mouth as it speaks.
  *
  * Interactive: the eyes follow the pointer, hovering makes it lean in, and clicking makes it
  * jump with a happy face.
  */
-export type MascotMood = "teach" | "think" | "cheer" | "oops" | "sad" | "trophy" | "wave" | "idle";
+export type MascotMood = "teach" | "think" | "cheer" | "oops" | "sad" | "trophy" | "wave" | "idle" | "angry" | "curious";
 
 const INK = "#10251a";
 // Arms, legs and the pointer follow the theme so they stay visible on dark backgrounds.
@@ -92,10 +96,16 @@ function Eyes({ mood, look }: { mood: MascotMood; look: { x: number; y: number }
     );
   }
   // Each mood has a resting gaze; the pointer nudges it.
-  const base = mood === "think" ? { x: 3, y: -5 } : mood === "oops" ? { x: -2, y: 2 } : mood === "sad" ? { x: 0, y: 4 } : { x: 0, y: 0 };
+  const base =
+    mood === "think" ? { x: 3, y: -5 }
+    : mood === "oops" ? { x: -2, y: 2 }
+    : mood === "sad" ? { x: 0, y: 4 }
+    : mood === "angry" ? { x: 0, y: 2 }
+    : mood === "curious" ? { x: 4, y: -1 }
+    : { x: 0, y: 0 };
   const dx = base.x + look.x;
   const dy = base.y + look.y;
-  const ry = mood === "sad" ? 10 : 12;
+  const ry = mood === "sad" ? 10 : mood === "angry" ? 8 : mood === "curious" ? 13 : 12;
   return (
     <g className="mascot-blink" style={pivot(123, 110)}>
       {[104, 142].map((cx) => (
@@ -115,21 +125,42 @@ function Brows({ mood }: { mood: MascotMood }) {
   const d =
     mood === "sad" || mood === "oops"
       ? ["M92 92 Q102 84 114 88", "M132 88 Q144 84 154 92"] // worried: inner ends up
+      : mood === "angry"
+        ? ["M90 84 Q104 86 116 96", "M130 96 Q142 86 156 84"] // scowl: inner ends down
+      : mood === "curious"
+        ? ["M92 88 Q103 82 114 88", "M132 80 Q143 68 154 76"] // one brow way up
       : mood === "think"
         ? ["M92 90 Q103 86 114 90", "M132 84 Q143 76 154 82"] // one brow raised
         : HAPPY.includes(mood)
           ? ["M92 88 Q103 78 114 86", "M132 86 Q143 78 154 88"]
           : ["M92 90 Q103 80 114 87", "M132 87 Q143 80 154 90"];
   return (
-    <g stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" className="mascot-brow" style={pivot(123, 88)}>
+    <g stroke={INK} strokeWidth={mood === "angry" ? 6.5 : 5} fill="none" strokeLinecap="round" className="mascot-brow" style={pivot(123, 88)}>
       <path d={d[0]} />
       <path d={d[1]} />
     </g>
   );
 }
 
-function Mouth({ mood }: { mood: MascotMood }) {
+/** An open, speaking mouth whose height follows the voice level. */
+function TalkingMouth({ mood, talk }: { mood: MascotMood; talk: number }) {
+  const open = 3 + Math.min(1, talk) * 11;
+  const rx = mood === "angry" ? 9 : HAPPY.includes(mood) ? 14 : 11;
+  return (
+    <g>
+      <ellipse cx={122} cy={138} rx={rx} ry={open} fill="#5b1a1a" stroke={INK} strokeWidth={2.5} />
+      {open > 7 && <ellipse cx={122} cy={138 + open * 0.45} rx={rx * 0.6} ry={open * 0.35} fill="#ff7b84" />}
+    </g>
+  );
+}
+
+function Mouth({ mood, talk = 0 }: { mood: MascotMood; talk?: number }) {
+  if (talk > 0.04) return <TalkingMouth mood={mood} talk={talk} />;
   switch (mood) {
+    case "angry":
+      return <path d="M108 144 Q122 134 136 144" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" />;
+    case "curious":
+      return <ellipse cx={124} cy={140} rx={5} ry={6.5} fill="#5b1a1a" stroke={INK} strokeWidth={2} className="mascot-hum" style={pivot(124, 140)} />;
     case "think":
       return <ellipse cx={128} cy={140} rx={5} ry={6} fill="#5b1a1a" className="mascot-hum" style={pivot(128, 140)} />;
     case "oops":
@@ -155,7 +186,7 @@ function Mouth({ mood }: { mood: MascotMood }) {
 }
 
 /** The spreadsheet body and face, matching the logo. */
-function Body({ mood, look }: { mood: MascotMood; look: { x: number; y: number } }) {
+function Body({ mood, look, talk }: { mood: MascotMood; look: { x: number; y: number }; talk: number }) {
   // Unique per instance so several mascots on one page don't share a clip path.
   const clipId = `gridley-${useId().replace(/:/g, "")}`;
   return (
@@ -193,11 +224,17 @@ function Body({ mood, look }: { mood: MascotMood; look: { x: number; y: number }
       {/* face */}
       <Brows mood={mood} />
       <Eyes mood={mood} look={look} />
-      <Mouth mood={mood} />
+      <Mouth mood={mood} talk={talk} />
       {(HAPPY.includes(mood) || mood === "wave" || mood === "idle") && (
         <g fill="#ff9aa2" opacity={0.55} className="mascot-blush">
           <ellipse cx={86} cy={132} rx={7} ry={4} />
           <ellipse cx={160} cy={132} rx={7} ry={4} />
+        </g>
+      )}
+      {mood === "angry" && (
+        <g fill="#ff4d4d" opacity={0.4}>
+          <ellipse cx={86} cy={130} rx={9} ry={5} />
+          <ellipse cx={160} cy={130} rx={9} ry={5} />
         </g>
       )}
       {mood === "sad" && (
@@ -344,6 +381,44 @@ function Pose({ mood }: { mood: MascotMood }) {
           ))}
         </>
       );
+    case "angry":
+      return (
+        <>
+          {/* fists on hips */}
+          <g className="mascot-swing-l" style={pivot(57, 132)}>
+            <Arm d="M57 132 Q26 146 60 166" />
+            <Glove x={62} y={166} />
+          </g>
+          <g className="mascot-swing-r" style={pivot(185, 132)}>
+            <Arm d="M185 132 Q216 146 182 166" />
+            <Glove x={180} y={166} />
+          </g>
+          {/* steam puffs */}
+          <g fill="#e5e7eb" stroke="#9ca3af" strokeWidth={2}>
+            <path className="mascot-steam" style={pivot(42, 40)} d="M34 44 Q30 34 40 32 Q44 24 52 30 Q60 32 56 40 Q58 48 48 46 Q40 50 34 44 Z" />
+            <path className="mascot-steam mascot-delay-1" style={pivot(204, 36)} d="M196 40 Q192 30 202 28 Q206 20 214 26 Q222 28 218 36 Q220 44 210 42 Q202 46 196 40 Z" />
+          </g>
+          <path d="M196 70 l8 -6 M200 80 l10 -2 M42 72 l-8 -6" stroke="#ef4444" strokeWidth={4} strokeLinecap="round" className="mascot-pop" />
+        </>
+      );
+    case "curious":
+      return (
+        <>
+          <g className="mascot-swing-l" style={pivot(57, 132)}>
+            <Arm d="M57 132 Q44 152 54 172" />
+            <Glove x={56} y={172} />
+          </g>
+          {/* magnifying glass held up to the eye */}
+          <g className="mascot-peek-glass" style={pivot(185, 124)}>
+            <Arm d="M185 124 Q214 120 214 104" />
+            <line x1={214} y1={102} x2={200} y2={84} stroke="#7c5a2b" strokeWidth={7} strokeLinecap="round" />
+            <circle cx={188} cy={68} r={20} fill="#bfe6ff" fillOpacity={0.45} stroke={INK} strokeWidth={4} />
+            <path d="M176 60 q6 -8 14 -6" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <Glove x={214} y={104} />
+          </g>
+          <text x={14} y={46} fontSize={30} fontWeight={800} fontFamily="ui-rounded, system-ui, sans-serif" className="mascot-float" style={{ fill: GREEN }}>!</text>
+        </>
+      );
     case "wave":
       return (
         <>
@@ -382,6 +457,8 @@ const MOTION: Record<MascotMood, string> = {
   trophy: "mascot-jump",
   wave: "mascot-bob",
   idle: "mascot-bob",
+  angry: "mascot-shake",
+  curious: "mascot-peek",
 };
 
 /** How far (in SVG units) the pupils follow the pointer. */
@@ -392,12 +469,15 @@ export function Mascot({
   size = 120,
   className,
   faceOnly = false,
+  talk = 0,
 }: {
   mood?: MascotMood;
   size?: number;
   className?: string;
   /** Just the head: face, eyes, blinking and bobbing, no arms, hands or legs. Cropped to fill `size`. */
   faceOnly?: boolean;
+  /** How loud it's speaking right now, 0 (silent) to 1. Drives the mouth. */
+  talk?: number;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
@@ -460,7 +540,7 @@ export function Mascot({
           <g className={MOTION[shown]} style={pivot(120, 236)}>
             {!faceOnly && <Legs mood={shown} />}
             <g transform="rotate(-3 120 110)">
-              <Body mood={shown} look={look} />
+              <Body mood={shown} look={look} talk={talk} />
             </g>
             {faceOnly ? (
               // No hands to hold it, so the trophy rests on the head

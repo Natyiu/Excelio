@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
  * the data plus every cell the challenges point at, with one spare row and
  * column so it still reads as a spreadsheet rather than a table.
  */
-function fitWorkbook(source: Workbook, challenges: Challenge[]): Workbook {
+export function fitWorkbook(source: Workbook, challenges: Challenge[]): Workbook {
   const wb: Workbook = JSON.parse(JSON.stringify(source));
   const refs = challenges.flatMap((c) => [
     c.targetCell,
@@ -398,6 +398,18 @@ export function LessonWorkspace({
             </div>
           ) : (
             <ProgressBar value={stepsDone} max={totalSteps} className="flex-1" />
+          )}
+
+          {/* Daily challenges aren't lessons, so there's no tutor for them. */}
+          {!challenge && (
+            <Link
+              href={(guest ? "/try/tutor" : `/dashboard/learn/${course.id}/${lesson.id}/tutor`) as never}
+              className="group flex shrink-0 items-center gap-1.5 rounded-full border-2 border-border py-1 pl-1 pr-3 text-[13px] font-bold transition-colors hover:border-brand hover:text-brand"
+              title="Have Excelio teach you this lesson out loud"
+            >
+              <Mascot mood="wave" size={26} faceOnly />
+              <span className="hidden sm:inline">Talk to Excelio</span>
+            </Link>
           )}
 
           {alreadyCompleted ? (
