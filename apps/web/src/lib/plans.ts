@@ -20,3 +20,10 @@ export const YEARLY_SAVING_PERCENT = Math.round((1 - PRO_YEARLY / (PRO_MONTHLY *
 export const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 
 export type Billing = "monthly" | "yearly" | "lifetime";
+
+/** A billing period from a URL, or undefined if it isn't one. */
+export const parseBilling = (v: string | undefined): Billing | undefined =>
+  v === "monthly" || v === "yearly" || v === "lifetime" ? v : undefined;
+
+/** Where to land after signing up or in with a plan already picked: straight to checkout for it. */
+export const upgradeHref = (plan: Billing | undefined) => (plan ? `/dashboard/upgrade?billing=${plan}` : "/dashboard");

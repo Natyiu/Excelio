@@ -3,7 +3,7 @@ import { COURSES, getCourseById } from "@/data/lessons";
 import { LessonWorkspace } from "@/components/learning/lesson-workspace";
 import { getLessonProgress } from "@/lib/actions/excel-learning";
 import { getDashboardStatsCached } from "@/lib/request-cache";
-import { getChapterSettings, getProProducts, hasPro, isAdmin, isProCourse } from "@/lib/pro-access";
+import { getChapterSettings, getPlanStats, getProProducts, hasPro, isAdmin, isProCourse } from "@/lib/pro-access";
 import { Paywall } from "@/components/paywall";
 
 interface LessonPageProps {
@@ -56,7 +56,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   // Chapter 3 onwards needs Pro: learners who reach it are shown the paywall instead.
   if (!admin && needsPro && !pro) {
-    return <Paywall products={await getProProducts()} />;
+    return <Paywall products={await getProProducts()} stats={await getPlanStats()} freeFinished />;
   }
 
   return (

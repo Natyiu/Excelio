@@ -15,7 +15,8 @@ import { pressable } from "./game-ui";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
-export function SignUpForm() {
+/** `next`: where to go once signed in (defaults to the dashboard). */
+export function SignUpForm({ next = "/dashboard" }: { next?: string } = {}) {
   const router = useRouter();
   const { isPending } = authClient.useSession();
   const [authConfig, setAuthConfig] = useState<{
@@ -48,7 +49,7 @@ export function SignUpForm() {
               router.push("/verify-email");
               toast.success("Check your email to verify your account");
             } else {
-              router.push("/dashboard");
+              router.push(next as never);
               toast.success("Account created! Welcome to Excelio.");
             }
           },
@@ -82,7 +83,7 @@ export function SignUpForm() {
     try {
       await authClient.signIn.social({
         provider,
-        callbackURL: "/dashboard",
+        callbackURL: next,
       });
     } catch {
       toast.error(`Failed to sign in with ${provider}`);

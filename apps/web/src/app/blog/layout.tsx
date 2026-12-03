@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { pressable } from "@/components/game-ui";
+import { ThemeSwitch } from "@/components/theme-switch";
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link href="/blog" className="px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground">Blog</Link>
             <Link href={"/learn-excel" as never} className="hidden px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground sm:block">Guide</Link>
+            <ThemeSwitch />
             <Link href={"/try" as never} className={pressable("brand", "px-4 py-2 text-sm")}>Start free</Link>
           </nav>
         </div>

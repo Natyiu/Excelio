@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthConfig } from "@/lib/actions/user";
 import { SignUpForm } from "@/components/sign-up-form";
+import { parseBilling, upgradeHref } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Create your free account | Excelio",
@@ -10,8 +11,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/signup" },
 };
 
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ claim?: string }> }) {
-  const { claim } = await searchParams;
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ claim?: string; plan?: string }> }) {
+  const { claim, plan: rawPlan } = await searchParams;
+  // Picked a Pro plan on the guest paywall: checkout for it follows sign-up.
+  const plan = parseBilling(rawPlan);
   const authConfig = await getAuthConfig();
   if (!authConfig.signupsEnabled) {
     redirect("/login?message=signups-disabled");
@@ -20,17 +23,17 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   return (
     <div>
       <div className="mb-4 text-center">
-        <h1 className="text-xl font-bold tracking-tight">{claim ? "Claim your XP" : "Create your free account"}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{plan ? "Create your account" : claim ? "Claim your XP" : "Create your free account"}</h1>
         <p className="mt-0.5 text-[14px] text-muted-foreground">
-          {claim ? "Sign up free to keep your progress." : "Learn Excel by doing, for free."}
+          {plan ? "Your progress comes with you. Checkout is next." : claim ? "Sign up free to keep your progress." : "Learn Excel by doing, for free."}
         </p>
       </div>
 
-      <SignUpForm />
+      <SignUpForm next={upgradeHref(plan)} />
 
       <p className="mt-4 text-center text-[13px] text-muted-foreground">
         Already have an account?{" "}
-        <Link href={claim ? "/login?claim=1" : "/login"} className="font-bold text-brand hover:underline">
+        <Link href={(plan ? `/login?claim=1&plan=${plan}` : claim ? "/login?claim=1" : "/login") as never} className="font-bold text-brand hover:underline">
           Log in
         </Link>
       </p>

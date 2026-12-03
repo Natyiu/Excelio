@@ -255,8 +255,8 @@ export function SheetArt({ formula }: { formula: string }) {
                       "truncate border-b border-r border-slate-100 px-2 py-1.5",
                       c === 1 && "text-right tabular-nums",
                       r === 0 && "font-semibold text-slate-800",
-                      // the cell being worked on, selected like in Excel
-                      r === 2 && c === 1 && "relative bg-brand-soft font-semibold text-brand outline outline-2 -outline-offset-2 outline-brand"
+                      // the cell being worked on, selected like in Excel (the sheet stays white in dark mode, so this stays light too)
+                      r === 2 && c === 1 && "relative bg-[#e3f6ea] font-semibold text-brand outline outline-2 -outline-offset-2 outline-brand"
                     )}
                   >
                     {cell}

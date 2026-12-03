@@ -14,7 +14,8 @@ import { pressable } from "./game-ui";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
-export function SignInForm() {
+/** `next`: where to go once signed in (defaults to the dashboard). */
+export function SignInForm({ next = "/dashboard" }: { next?: string } = {}) {
   const router = useRouter();
   const { isPending } = authClient.useSession();
   const [authConfig, setAuthConfig] = useState<{
@@ -41,7 +42,7 @@ export function SignInForm() {
         },
         {
           onSuccess: () => {
-            router.push("/dashboard");
+            router.push(next as never);
             toast.success("Sign in successful");
           },
           onError: (error) => {
@@ -77,7 +78,7 @@ export function SignInForm() {
     try {
       await authClient.signIn.social({
         provider,
-        callbackURL: "/dashboard",
+        callbackURL: next,
       });
     } catch {
       toast.error(`Failed to sign in with ${provider}`);

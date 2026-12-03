@@ -42,6 +42,15 @@ export async function visibleCourses() {
   return COURSES.filter((c) => !settings[c.id]?.hidden);
 }
 
+/** Lesson counts for the paywall's plan cards: all visible lessons, and how many visible chapters are free. */
+export async function getPlanStats(): Promise<{ lessons: number; freeChapters: number }> {
+  const [courses, settings] = await Promise.all([visibleCourses(), getChapterSettings()]);
+  return {
+    lessons: courses.reduce((n, c) => n + c.lessons.length, 0),
+    freeChapters: courses.filter((c) => settings[c.id]?.access !== "pro").length,
+  };
+}
+
 /** Whether the signed-in user is an admin. Admins can open every chapter and lesson, in any order, to try them. */
 export const isAdmin = cache(async (): Promise<boolean> => {
   const session = await getSessionCached();

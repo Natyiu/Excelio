@@ -6,7 +6,7 @@ import prisma from "@Batman/db";
 import { env } from "@Batman/env/server";
 import { getCourseById } from "@/data/lessons";
 import { getSession } from "@/lib/session";
-import { getGuestLesson } from "@/lib/actions/guest";
+import { getGuestLessons } from "@/lib/actions/guest";
 import { hasPro, isAdmin, isProCourse } from "@/lib/pro-access";
 import { TUTOR_LIMITS, TUTOR_TOOLS, tutorInstructions, type TutorPlan } from "@/lib/tutor";
 
@@ -55,9 +55,9 @@ export async function startTutorSession(courseId: string, lessonId: string): Pro
     plan = pro || admin ? "pro" : "free";
     who = { userId: session.user.id };
   } else {
-    // Guests can only talk through the free first lesson.
-    const guest = await getGuestLesson();
-    if (guest?.lesson.id !== lesson.id) return { ok: false, reason: "signin" };
+    // Guests can only talk through the free guest lessons.
+    const guestLessons = await getGuestLessons();
+    if (!guestLessons.some((g) => g.lesson.id === lesson.id)) return { ok: false, reason: "signin" };
     plan = "guest";
     who = { guestKey: await guestKey() };
   }

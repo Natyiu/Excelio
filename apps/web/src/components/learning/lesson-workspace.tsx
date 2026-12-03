@@ -22,6 +22,7 @@ import {
   recordChallengeAttempt,
 } from "@/lib/actions/excel-learning";
 import { lessonXp, saveGuestLesson } from "@/lib/guest-progress";
+import { GuestFinish, type GuestPath } from "@/components/learning/guest-finish";
 import { track } from "@/lib/analytics";
 import { Panel, ProgressBar, pressable } from "@/components/game-ui";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,10 @@ interface LessonWorkspaceProps {
   challenge?: ChallengeMode;
   /** Not signed in: nothing is saved to the server; the finish screen asks them to sign up to claim the XP. */
   guest?: boolean;
+  /** Guests only: the next free lesson. When set, finishing this one leads there instead of to the paywall. */
+  guestNextHref?: string;
+  /** Guests only: the free lessons and the chapter after them, recapped on the finish card. */
+  guestPath?: GuestPath;
 }
 
 export interface ChallengeMode {
@@ -107,6 +112,8 @@ export function LessonWorkspace({
   alreadyCompleted = false,
   challenge,
   guest = false,
+  guestNextHref,
+  guestPath,
 }: LessonWorkspaceProps) {
   const router = useRouter();
   const exitHref = guest ? "/start" : challenge?.exitHref ?? "/dashboard";
@@ -403,7 +410,7 @@ export function LessonWorkspace({
           {/* Daily challenges aren't lessons, so there's no tutor for them. */}
           {!challenge && (
             <Link
-              href={(guest ? "/try/tutor" : `/dashboard/learn/${course.id}/${lesson.id}/tutor`) as never}
+              href={(guest ? `/try/tutor?lesson=${lesson.id}` : `/dashboard/learn/${course.id}/${lesson.id}/tutor`) as never}
               className="group flex shrink-0 items-center gap-1.5 rounded-full border-2 border-border py-1 pl-1 pr-3 text-[13px] font-bold transition-colors hover:border-brand hover:text-brand"
               title="Have Excelio teach you this lesson out loud"
             >
@@ -685,7 +692,7 @@ export function LessonWorkspace({
       {/* ─── Lesson complete ────────────────────────────────────── */}
       {isLessonCompleted && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-300">
-          <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border bg-card p-8 text-center animate-in zoom-in-95 duration-300">
+          <div className={cn("w-full space-y-6 rounded-3xl border border-border bg-card text-center animate-in zoom-in-95 duration-300", guest ? "max-w-md p-6 sm:p-8" : "max-w-sm p-8")}>
             <Mascot mood={earnedXp > 0 ? "trophy" : "cheer"} size={150} className="mx-auto -mt-20" />
 
             <div>
@@ -694,22 +701,27 @@ export function LessonWorkspace({
             </div>
 
             {guest ? (
-              <>
-                <Panel className="border-transparent p-4">
-                  <p className="text-sm font-semibold text-muted-foreground">XP waiting for you</p>
-                  <p className="mt-1 text-3xl font-bold text-brand">+{earnedXp}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">Create a free account to claim it and keep your progress.</p>
-                </Panel>
-                <div className="space-y-3">
-                  <button type="button" onClick={() => { track("guest_signup_clicked", { via: "signup" }); router.push("/signup?claim=1" as never); }} className={pressable("brand", "w-full py-3")}>
-                    Create free account
-                  </button>
-                  <button type="button" onClick={() => { track("guest_signup_clicked", { via: "login" }); router.push("/login?claim=1" as never); }} className={pressable("outline", "w-full py-3")}>
-                    Sign in
-                  </button>
-                </div>
-              </>
-            ) : earnedXp > 0 ? (
+              <GuestFinish
+                path={guestPath ?? { steps: [{ lessonId: lesson.id, title: lesson.title, chapterLabel: course.title }] }}
+                lessonId={lesson.id}
+                earnedXp={earnedXp}
+                onNext={
+                  guestNextHref
+                    ? () => {
+                        track("guest_next_lesson_clicked", { lesson_id: lesson.id });
+                        router.push(guestNextHref as never);
+                      }
+                    : undefined
+                }
+                onSignUp={() => {
+                  track("guest_signup_clicked", { via: "signup" });
+                  router.push("/signup?claim=1" as never);
+                }}
+                onSignIn={() => {
+                  track("guest_signup_clicked", { via: "login" });
+                  router.push("/login?claim=1" as never);
+                }}
+              />            ) : earnedXp > 0 ? (
               <Panel className="border-transparent p-4">
                 <p className="text-sm font-semibold text-muted-foreground">XP earned</p>
                 <p className="mt-1 text-3xl font-bold text-brand">+{earnedXp}</p>

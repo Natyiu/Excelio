@@ -7,6 +7,7 @@ import posthog from "posthog-js";
 type FunnelEvent =
   | { name: "guest_step_completed"; props: { lesson_id: string; step: number; steps: number } }
   | { name: "guest_lesson_finished"; props: { lesson_id: string; hints: number } }
+  | { name: "guest_next_lesson_clicked"; props: { lesson_id: string } }
   | { name: "guest_signup_clicked"; props: { via: "signup" | "login" } }
   | { name: "signed_up"; props: { method: string } }
   | { name: "tutor_started"; props: { lesson_id: string; plan: string } }

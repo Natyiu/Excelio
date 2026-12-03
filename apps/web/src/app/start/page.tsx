@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { LearningPath } from "@/components/learning-path";
-import { getGuestLesson } from "@/lib/actions/guest";
-import { GUEST_COOKIE } from "@/lib/guest-progress";
+import { getGuestLessons } from "@/lib/actions/guest";
+import { GUEST_COOKIE, parseGuestCookie } from "@/lib/guest-progress";
 import { getChapterSettings, visibleCourses } from "@/lib/pro-access";
 
 export const metadata: Metadata = {
@@ -14,20 +14,25 @@ export const metadata: Metadata = {
 
 const SIGNUP = "/signup?claim=1";
 
-/** The Learn page for visitors without an account. The first lesson is free to play; everything after it asks them to sign up. */
+/** The Learn page for visitors without an account. The first lesson of the first two chapters is free to play; everything else asks them to sign up. */
 export default async function StartPage() {
-  const [guest, courses, chapterAccess, cookieStore] = await Promise.all([
-    getGuestLesson(),
+  const [guestLessons, courses, chapterAccess, cookieStore] = await Promise.all([
+    getGuestLessons(),
     visibleCourses(),
     getChapterSettings(),
     cookies(),
   ]);
-  if (!guest) notFound();
+  if (guestLessons.length === 0) notFound();
+  const guestIds = new Set(guestLessons.map((g) => g.lesson.id));
 
-  // Back after finishing the free lesson: it's done, and the next step is an account.
-  const finished = decodeURIComponent(cookieStore.get(GUEST_COOKIE)?.value ?? "").split(":")[0] === guest.lesson.id;
-  const doneIds = new Set(finished ? [guest.lesson.id] : []);
-  const currentId = courses.flatMap((c) => c.lessons).find((l) => !doneIds.has(l.id))?.id;
+  // Back after finishing free lessons: they show as done, and the next step is the next free one or an account.
+  const finishedIds = parseGuestCookie(cookieStore.get(GUEST_COOKIE)?.value).map((l) => l.lessonId).filter((id) => guestIds.has(id));
+  const doneIds = new Set(finishedIds);
+  const finished = guestLessons.every((g) => doneIds.has(g.lesson.id));
+  // Lessons between the free ones are skipped over: the highlight goes to the next free lesson still to do.
+  const currentId = finished
+    ? courses.flatMap((c) => c.lessons).find((l) => !doneIds.has(l.id))?.id
+    : guestLessons.find((g) => !doneIds.has(g.lesson.id))?.lesson.id;
 
   return (
     <div className="space-y-4">
@@ -37,9 +42,9 @@ export default async function StartPage() {
         currentId={currentId}
         chapterAccess={chapterAccess}
         pro={false}
-        lessonHref={(_course, lessonId) => (lessonId === guest.lesson.id ? "/try" : SIGNUP)}
+        lessonHref={(_course, lessonId) => (guestIds.has(lessonId) ? `/try?lesson=${lessonId}` : SIGNUP)}
         guidebookHref={() => "/dashboard/learn"}
-        startLabel={finished ? "Create account to continue" : "Start your lesson"}
+        startLabel={finished ? "Create account to continue" : doneIds.size > 0 ? "Next free lesson" : "Start your lesson"}
         bigStart
       />
     </div>

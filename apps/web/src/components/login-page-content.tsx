@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SignInForm } from "@/components/sign-in-form";
+import { parseBilling, upgradeHref } from "@/lib/plans";
 
 export function LoginPageContent({
   signupsEnabled,
@@ -12,6 +13,8 @@ export function LoginPageContent({
   const searchParams = useSearchParams();
   const message = searchParams.get("message");
   const claim = searchParams.get("claim");
+  // Picked a Pro plan on the guest paywall: checkout for it follows signing in.
+  const plan = parseBilling(searchParams.get("plan") ?? undefined);
 
   return (
     <div>
@@ -27,12 +30,12 @@ export function LoginPageContent({
         )}
       </div>
 
-      <SignInForm />
+      <SignInForm next={upgradeHref(plan)} />
 
       {signupsEnabled ? (
         <p className="mt-4 text-center text-[13px] text-muted-foreground">
           New to Excelio?{" "}
-          <Link href={claim ? "/signup?claim=1" : "/signup"} className="font-bold text-brand hover:underline">
+          <Link href={(plan ? `/signup?claim=1&plan=${plan}` : claim ? "/signup?claim=1" : "/signup") as never} className="font-bold text-brand hover:underline">
             Create an account
           </Link>
         </p>
